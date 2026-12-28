@@ -74,6 +74,9 @@ def _conclusion(consequent, scope):
             weighting_factor = consequent[index]
             index += 1
             weight = float(weighting_factor)
+            if index + 1 < length:
+                raise ValueError("'with' sets the weight of the whole rule and must come last; "
+                                 "write one rule for each weight")
 
         predicates.append(predicate)
         index += 1 # ','
