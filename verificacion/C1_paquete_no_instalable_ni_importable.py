@@ -108,7 +108,7 @@ def _():
     r = python_con([], codigo, py=str(ESTADO['py']))
     shutil.rmtree(ESTADO['tmp'], ignore_errors=True)
     exigir(r.returncode == 0, ' | '.join(r.stderr.strip().splitlines()[-2:]))
-    lineas = r.stdout.strip().splitlines()
+    lineas = r.stdout.splitlines()
     exigir(lineas and lineas[0] == '', 'fallan: ' + (lineas[0] if lineas else '?'))
     v = float(lineas[-1].split()[-1])
     return cerca(v, 33.6666666, 1e-3, 'Mamdani instalado')
