@@ -174,7 +174,8 @@ class FuzzySet(object):
         left, right = 0, 0
         left_ = left + self.area_(start, center)
         right_ = right + self.area_(center, end)
-        while abs(right_ - left_) >= precision:
+        # areas are approximate, so precision may be unreachable: stop also when center can't move
+        while abs(right_ - left_) >= precision and start < center < end:
             if left_ > right_:
                 right = right_
                 end = center
@@ -372,13 +373,16 @@ class FuzzySet(object):
         :param a: left x
         :param b: right x
         """
-        step = (b-a)/FuzzySet._RESOLUTION_
+        if a >= b:
+            return 0
+        resolution = FuzzySet._RESOLUTION_
+        step = (b-a)/resolution
         f = self.function or self.__call__
         area = 0
         y1 = f(a)
-        while a < b:
-            a += step
-            y2 = f(a)
+        # counting steps always ends; adding up x may not, if step is too small to change it
+        for i in range(1, resolution+1):
+            y2 = f(a + i*step)
             area += (y1+y2)*step/2
             y1 = y2
         return area
