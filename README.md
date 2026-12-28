@@ -1,6 +1,8 @@
-# Fix fuzzython: fallos encontrados
+# fuzzython-fix: fallos encontrados
 
-48 fallos de [yudivian/fuzzython](https://github.com/yudivian/fuzzython) (commit `9650204`), **ordenados de más a menos grave**. Todos se han reproducido ejecutando el código con Python 3.14.
+50 fallos de [yudivian/fuzzython](https://github.com/yudivian/fuzzython) (commit `9650204`), **ordenados de más a menos grave**. Todos se han reproducido ejecutando el código con Python 3.14.
+
+La carpeta `fuzzython/` contiene el código de la librería, con su historial y su licencia, y ahí se hacen los arreglos. Los fallos ya arreglados llevan **Solucionado** en el título.
 
 Cada fallo tiene su script de comprobación en `verificacion/`, con el mismo identificador. El comentario del principio del script explica el fallo con más detalle, y el script dice si ya está solucionado:
 
@@ -10,7 +12,7 @@ python3 verificacion/ejecutar_todos.py --rapido                      # resumen d
 ```
 
 **Gravedad:** **C** crítico (no se puede usar, o da resultados falsos sin avisar) · **A** alto · **M** medio · **B** bajo.
-Las rutas son relativas a `fuzzython/`. `F1`–`F24` son los fallos ya documentados en el curso Penumbra; el resto son nuevos.
+Las rutas son relativas a `fuzzython/`, y los números de línea son los del commit `9650204`. `F1`–`F24` son los fallos ya documentados en el curso Penumbra; el resto son nuevos.
 
 ---
 
@@ -100,6 +102,10 @@ Con `cold = Polygon((0,1),(15,1),(20,0))`, la entrada nítida -10 da grado 1 y l
 `norms/norms.py:90-109` y `ruleblock.py:24-37`
 Un nombre que no existe devuelve `None` con un `print`. No se comprueba el tipo: `activation='MAX'` se acepta, y `AND` igual a `ZADEH` falla al calcular. `get_norm('max1')` devuelve `None` sin avisar.
 
+**A13 · `COA` entra en bucle infinito** · Solucionado
+`fsets/fuzzy_set.py:164-190,368-384`
+Un Mamdani con salida `Gaussian(10,2)` y `COA` se colgaba cuando la regla disparaba con 0.65, 0.7 o 0.8. `area_` sumaba a veces un paso de más, `COA` no llegaba a la precisión pedida, y el paso acababa siendo tan pequeño que `a += step` no avanzaba. Ahora `area_` cuenta los pasos y `COA` para cuando ya no puede acercarse más.
+
 ---
 
 ## Medios
@@ -158,7 +164,7 @@ En `sample.py` da 32.67; la media real de la meseta es 34.
 
 **M14 · El paso acumulado con `+=` produce error numérico** · F19
 `fsets/fuzzy_set.py:142-144,225-232,245-250,263-268,359-365,378-383,396-398` y `fsets/polygon.py:299-302`
-El área de la función 1 en [0, 1] da 1.14 con resolución 7. LM, RM y MM casi nunca evalúan el extremo derecho.
+El área de la función 1 en [0, 1] da 1.14 con resolución 7. LM, RM y MM casi nunca evalúan el extremo derecho. La parte de `area_` (378-383) ya está arreglada con A13.
 
 **M15 · No se pueden hacer bordes verticales** · F21 + nuevo
 `fsets/polygon.py:357`, `trapezoid.py:23-25`, `triangular.py:24-25`, `polygon.py:258-261`
@@ -194,6 +200,10 @@ Se pierden `OR` y `NOT`, la altura de los `Singleton` (`singleton.py:73-74`) y `
 **M21 · La dependencia `antlr3` no está declarada ni en PyPI**
 `store/reader.py:8,12-14` y `sample.py:1`
 El runtime de antlr3 para Python 3 solo está en GitHub, y `sample.py` falla sin él. El comentario de `reader.py:12-14` está desfasado: no hace falta ningún parche.
+
+**M22 · Un `with` en medio del consecuente cambia el peso de toda la regla** · Solucionado
+`rules/parser.py:68-81`
+En `tm is short with 0.2 , tm is large with 0.9`, las dos conclusiones se calculaban con 0.9. El peso es de la regla entera, como en FCL, así que ahora un `with` que no está al final lanza un error. Para dar un peso distinto a cada conclusión se escriben dos reglas.
 
 ---
 
